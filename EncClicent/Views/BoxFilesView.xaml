@@ -1,0 +1,143 @@
+<UserControl x:Class="EncClicent.Views.BoxFilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1156" d:DesignHeight="800"
+             FontFamily="{StaticResource FontUi}"
+             FontSize="13"
+             Foreground="{StaticResource TextPrimaryBrush}"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True">
+
+    <StackPanel>
+
+        <Border Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="盒子文件" Style="{StaticResource H2}" />
+                </StackPanel>
+                <Border Grid.Column="1"
+                        Style="{StaticResource SoftBadge}"
+                        Background="{StaticResource BrandSoftBrush}"
+                        BorderBrush="{StaticResource BrandBorderBrush}"
+                        VerticalAlignment="Center">
+                    <TextBlock FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource BrandPressedBrush}">
+                        <Run Text="共 " /><Run Text="{Binding FileCount, Mode=OneWay}" /><Run Text=" 个文件" />
+                    </TextBlock>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardTight}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="服务器下发文件" Style="{StaticResource H3}" />
+                        <TextBlock Text="  " />
+                        <TextBlock Text="{Binding ServerCount}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <Border Style="{StaticResource Divider}" Margin="0,12,0,8" />
+
+                    <ScrollViewer MaxHeight="520" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Files}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12,9"
+                                            Margin="0,0,8,8">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{StaticResource HoverSurfaceBrush}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsDisconnected}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource DangerBorderBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Path}"
+                                                           FontWeight="SemiBold"
+                                                           TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                    <TextBlock Text="{Binding Source}"
+                                                               Style="{StaticResource Caption}"
+                                                               Margin="0,0,10,0" />
+                                                    <TextBlock Text="{Binding StateText}"
+                                                               Style="{StaticResource Caption}"
+                                                               Margin="0,0,10,0" />
+                                                    <TextBlock Text="{Binding SizeText}"
+                                                               Style="{StaticResource Caption}"
+                                                               Margin="0,0,10,0" />
+                                                    <TextBlock Text="{Binding DetailText}"
+                                                               Style="{StaticResource Mono}"
+                                                               FontSize="10"
+                                                               Foreground="{StaticResource TextTertiaryBrush}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ItemsControl ItemsSource="{Binding Permissions}" Margin="0,0,6,0">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Margin="0,0,4,0">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border" BasedOn="{StaticResource SoftBadge}">
+                                                                        <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{StaticResource DangerTextBrush}" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Allowed}" Value="True">
+                                                                                <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
+                                                                                <Setter Property="BorderBrush" Value="{StaticResource SuccessTextBrush}" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                                <TextBlock Text="{Binding Label}"
+                                                                           FontSize="10.5"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{StaticResource TextOnDarkBrush}" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Text="暂无服务器下发文件。"
+                               Style="{StaticResource Caption}"
+                               Margin="0,2,0,0"
+                               Visibility="{Binding HasFiles, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

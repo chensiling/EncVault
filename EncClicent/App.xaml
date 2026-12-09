@@ -1,0 +1,47 @@
+<Application x:Class="EncClicent.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:EncClicent.ViewModels"
+             xmlns:views="clr-namespace:EncClicent.Views"
+             xmlns:inf="clr-namespace:EncClicent.Infrastructure"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Theme.xaml" />
+                <ResourceDictionary Source="Resources/Icons.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 值转换器 -->
+            <inf:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <inf:StringToVisibilityConverter x:Key="StringToVisibility" />
+            <inf:CountToVisibilityConverter x:Key="CountToVisibility" />
+            <inf:NullToVisibilityConverter x:Key="NullToVisibility" />
+            <inf:BoolToTextConverter x:Key="BoolToText" />
+            <inf:LocalDateConverter x:Key="LocalDate" />
+            <inf:LocalDateTimeConverter x:Key="LocalDateTime" />
+            <inf:RelativeTimeConverter x:Key="RelativeTime" />
+            <inf:CategoryIconConverter x:Key="CategoryIcon" />
+            <inf:EnumTextConverter x:Key="EnumText" />
+            <inf:EnumPillConverter x:Key="EnumPill" />
+            <inf:PillBrushConverter x:Key="PillBrush" />
+            <inf:WindowHeightToTableHeightConverter x:Key="WindowHeightToTableHeight" />
+
+            <!-- 页面 ViewModel → 视图 的映射（主窗口 ContentControl 自动套用）。
+                 UI 页面：登录 / 脱密申请 / 进程白名单申请 / 服务器状态 / 盒子文件。 -->
+            <DataTemplate DataType="{x:Type vm:DecryptViewModel}">
+                <views:DecryptView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:WhitelistViewModel}">
+                <views:WhitelistView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ServerViewModel}">
+                <views:ServerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:BoxFilesViewModel}">
+                <views:BoxFilesView />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

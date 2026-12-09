@@ -1,0 +1,99 @@
+<UserControl x:Class="EncClicent.Views.DecryptView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1156" d:DesignHeight="800"
+             FontFamily="{StaticResource FontUi}"
+             FontSize="13"
+             Foreground="{StaticResource TextPrimaryBrush}"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True">
+
+    <StackPanel>
+
+        <!-- ================= 申请 ================= -->
+        <Border Style="{StaticResource CardTight}">
+            <StackPanel>
+                <TextBlock Text="申请脱密" Style="{StaticResource H3}" />
+                <Border Style="{StaticResource Divider}" Margin="0,12,0,10" />
+
+                <TextBlock Text="源文件（盒内加密文件）" Style="{StaticResource FormLabel}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding SourcePath, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="例如 C:\testbox\hello.enc" />
+                    <Button Grid.Column="1"
+                            Content="浏览文件…"
+                            Command="{Binding BrowseSourceCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            Margin="8,0,0,0" />
+                </Grid>
+
+                <TextBlock Text="目标明文目录（箱外）" Style="{StaticResource FormLabel}" Margin="0,9,0,0" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding DestinationPath, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="目标文件名自动为：源文件名-已解密.扩展名" />
+                    <Button Grid.Column="1"
+                            Content="选择目录…"
+                            Command="{Binding BrowseDestinationCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            Margin="8,0,0,0" />
+                </Grid>
+
+                <TextBlock Text="理由（写入审计）" Style="{StaticResource FormLabel}" Margin="0,9,0,0" />
+                <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button Content="提交解密申请"
+                        Command="{Binding RequestCommand}"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="38"
+                        Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ================= token 与导出 ================= -->
+        <Border Style="{StaticResource CardTight}"
+                Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock Text="一次性 token" Style="{StaticResource H3}" />
+                <Border Style="{StaticResource Divider}" Margin="0,12,0,10" />
+
+                <TextBox Text="{Binding Token, Mode=OneWay}" IsReadOnly="True" FontSize="10.5" />
+                <TextBlock Text="{Binding ExpiresText}" Style="{StaticResource CaptionSecondary}"
+                           FontSize="10.5" Margin="0,3,0,0"
+                           Visibility="{Binding ExpiresText, Converter={StaticResource StringToVisibility}}" />
+
+                <Border Style="{StaticResource SoftBadge}"
+                        HorizontalAlignment="Left"
+                        Margin="0,6,0,0"
+                        Visibility="{Binding HasServerRequest, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding ServerApprovalText}"
+                               FontSize="10.5"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <Button Content="执行脱密导出"
+                        Command="{Binding ExportCommand}"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="38"
+                        Margin="0,14,0,0" />
+
+                <TextBlock Text="{Binding StatusText}"
+                           Style="{StaticResource Caption}"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

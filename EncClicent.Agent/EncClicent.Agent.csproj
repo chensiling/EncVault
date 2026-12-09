@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    EncClicent.Agent - 客户端 Agent（Doc 12.3）：策略缓存、应用身份计算、
+    审批流水线、审计、policy.txt 渲染，以及 UI 用的命名管道服务端。
+
+    刻意不引 NuGet 包：
+      * 命名管道 ACL / WindowsIdentity 在 .NET 8 运行时里就有；
+      * Windows 服务宿主用 advapi32 P/Invoke 自己接（ServiceBase 需要
+        System.ServiceProcess.ServiceController 包）；
+      * 行业务逻辑用 System.Text.Json。
+    这样在只有 .NET 8 Desktop Runtime 的验收 VM 上也能直接跑。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EncClicent.Agent</RootNamespace>
+    <AssemblyName>EncClicent.Agent</AssemblyName>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <Version>0.1.0</Version>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EncClicent.Contracts\EncClicent.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,307 @@
+<Window x:Class="EncClicent.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        mc:Ignorable="d"
+        Title="EncVault 客户端"
+        Width="1280" Height="800"
+        MinWidth="1100" MinHeight="720"
+        WindowStyle="None"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackgroundBrush}"
+        FontFamily="{StaticResource FontUi}"
+        FontSize="13"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="38"
+                            ResizeBorderThickness="0"
+                            GlassFrameThickness="0"
+                            CornerRadius="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= 自绘标题栏（无系统边框） ================= -->
+        <Border Grid.Row="0"
+                Background="{StaticResource AppBackgroundBrush}"
+                BorderBrush="{StaticResource DividerBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Border Width="18" Height="18" CornerRadius="5" Background="{StaticResource BrandGradientBrush}">
+                        <Path Data="{StaticResource IconShieldCheck}"
+                              Width="11" Height="11"
+                              Stretch="Uniform"
+                              Stroke="White"
+                              StrokeThickness="1.8"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="EncVault 客户端"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="8,0,0,0" />
+                    <TextBlock Text=" · " Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding SelectedNavItem.Title}"
+                               FontSize="12"
+                               Foreground="{StaticResource TextTertiaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch">
+                    <Button Content="—"
+                            Click="MinimizeButton_Click"
+                            Style="{StaticResource TitleBarButton}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            ToolTip="最小化"
+                            Width="46" />
+                    <Button Content="✕"
+                            Click="CloseButton_Click"
+                            Style="{StaticResource TitleBarCloseButton}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            ToolTip="关闭"
+                            Width="46" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= 主体：左导航 + 右内容 ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="232" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧栏 -->
+            <Border Grid.Column="0" Background="{StaticResource SidebarGradientBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="20,20,20,14">
+                        <TextBlock Text="EncVault"
+                                   FontFamily="{StaticResource FontDisplay}"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextOnDarkBrush}" />
+                        <TextBlock Text="服务端管控 · 文件透明加密"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextOnDarkMutedBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="1" Text="安全操作"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource SidebarMutedBrush}"
+                               Margin="26,0,0,4" />
+
+                    <ListBox Grid.Row="2"
+                             Style="{StaticResource NavListBox}"
+                             ItemsSource="{Binding NavItems}"
+                             SelectedItem="{Binding SelectedNavItem, Mode=TwoWay}"
+                             Margin="0,4,0,0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{Binding Icon}"
+                                          Width="18" Height="18"
+                                          Stretch="Uniform"
+                                          Stroke="{StaticResource TextOnDarkMutedBrush}"
+                                          StrokeThickness="1.6"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          VerticalAlignment="Center" />
+                                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontSize="13"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="10"
+                                                   Foreground="{StaticResource SidebarMutedBrush}" Margin="0,1,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="3" Margin="16,0,16,16">
+                        <Border Background="#1AFFFFFF" CornerRadius="10" Padding="12,9" Margin="0,0,0,10">
+                            <StackPanel>
+                                <ContentControl Style="{StaticResource StatusPill}"
+                                                Tag="{Binding ServerStatusPill}"
+                                                Content="{Binding ServerStatusTitle}" />
+                                <TextBlock Text="{Binding ServerStatusDetail}"
+                                           FontSize="10"
+                                           Foreground="{StaticResource SidebarMutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#1AFFFFFF" CornerRadius="10" Padding="12,9" Margin="0,0,0,10">
+                            <StackPanel>
+                                <ContentControl Style="{StaticResource StatusPill}"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
+                                                Tag="{Binding AgentStatusPill}"
+                                                Content="{Binding AgentStatusTitle}" />
+                                <TextBlock Text="· 演示数据"
+                                           FontSize="10"
+                                           Foreground="{StaticResource SidebarMutedBrush}"
+                                           Margin="2,4,0,0"
+                                           Visibility="{Binding IsDemoData, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock Text="{Binding AgentStatusDetail}"
+                                           FontSize="10"
+                                           Foreground="{StaticResource SidebarMutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="2,0,0,10">
+                            <Border Width="30" Height="30" CornerRadius="15" Background="#26FFFFFF">
+                                <TextBlock Text="{Binding AvatarText}"
+                                           Foreground="{StaticResource TextOnDarkBrush}"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding UserNameText}" FontSize="12"
+                                           Foreground="{StaticResource TextOnDarkBrush}" />
+                                <TextBlock FontSize="10" Foreground="{StaticResource SidebarMutedBrush}">
+                                    <Run Text="{Binding RoleText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding DeviceText, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button Content="退出登录"
+                                Command="{Binding LogoutCommand}"
+                                Style="{StaticResource SecondaryButton}"
+                                HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 右侧内容 -->
+            <Grid Grid.Column="1" Margin="24,16,24,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="EN CVAULT · 安全操作中心"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrandBrush}"
+                                   Margin="1,0,0,0" />
+                        <TextBlock Text="{Binding SelectedNavItem.Title}" Style="{StaticResource H2}" Margin="0,3,0,0" />
+                        <TextBlock Text="{Binding SelectedNavItem.Subtitle}"
+                                   Style="{StaticResource Caption}"
+                                   Margin="0,2,0,0" />
+                        <Border Width="34" Height="3" CornerRadius="2"
+                                Background="{StaticResource BrandGradientBrush}"
+                                HorizontalAlignment="Left"
+                                Margin="0,7,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1">
+                    <Border Background="{StaticResource DangerSoftBrush}"
+                            BorderBrush="{StaticResource DangerBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            Margin="0,0,0,8"
+                            Visibility="{Binding HasConnectionIssue, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding ConnectionText}"
+                                   Foreground="{StaticResource DangerTextBrush}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <Border Background="{StaticResource WarningSoftBrush}"
+                            BorderBrush="{StaticResource WarningBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            Margin="0,0,0,8"
+                            Visibility="{Binding HasProtectionIssue, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding ProtectionIssueText}"
+                                   Foreground="{StaticResource WarningTextBrush}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <Border Background="{StaticResource InfoSoftBrush}"
+                            BorderBrush="{StaticResource InfoBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            Margin="0,0,0,8"
+                            Visibility="{Binding IsDemoData, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding DemoBannerText}"
+                                   Foreground="{StaticResource InfoTextBrush}"
+                                   FontSize="12" />
+                    </Border>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="2"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="0,6,6,0">
+                    <ContentControl Content="{Binding CurrentPage}" />
+                </ScrollViewer>
+
+            </Grid>
+        </Grid>
+
+        <!-- Toast -->
+        <Border x:Name="ToastBorder"
+                Grid.RowSpan="2"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,24,20"
+                Background="#F2111827"
+                CornerRadius="10"
+                Padding="16,10"
+                Visibility="Collapsed"
+                Panel.ZIndex="10">
+            <TextBlock x:Name="ToastText"
+                       Foreground="White"
+                       FontSize="12.5"
+                       TextWrapping="Wrap"
+                       MaxWidth="520" />
+        </Border>
+    </Grid>
+</Window>

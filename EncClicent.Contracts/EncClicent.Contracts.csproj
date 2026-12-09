@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    EncClicent.Contracts - the one definition of everything that crosses the
+    EncVault UI <-> Agent named pipe. Compiled into both sides so the two
+    cannot drift, exactly like Shared\EncProtocol.h does for the kernel port
+    (Doc 12, 2026-10-24).
+
+    Deliberately dependency-free: no NuGet packages, no ASP.NET, no WPF. The
+    client must build and run on a machine that only has the .NET 8 desktop
+    runtime (the VM), and a restore that needs the internet is a support
+    problem we do not want in a security product.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EncClicent.Contracts</RootNamespace>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <Version>0.1.0</Version>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+</Project>

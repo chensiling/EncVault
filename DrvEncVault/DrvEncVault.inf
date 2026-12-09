@@ -1,0 +1,141 @@
+;;;
+;;; DrvEncVault.inf
+;;;
+;;; Installation INF for the DrvEncVault file system minifilter (transparent
+;;; file encryption).
+;;;
+;;; Structure follows the documented minifilter INF layout:
+;;;   - Class/LoadOrderGroup: FSFilter Encryption (altitude band 140000-149999)
+;;;   - ServiceType 2 (SERVICE_FILE_SYSTEM_DRIVER) with a hard dependency on
+;;;     FltMgr, so the filter manager is always present before this driver
+;;;   - instance definitions (name + altitude + flags) that the filter manager
+;;;     uses to place this filter in the minifilter stack
+;;;
+;;; Two DefaultInstall variants are provided because the registry location of
+;;; the instance definitions moved with Windows 11 24H2 (build 25952+):
+;;;   * .NT<arch>.10.0...25952 writes them under the service key's
+;;;     Parameters\Instances subkey
+;;;   * plain .NT<arch> (downlevel, Windows 10 1903 .. Windows 11 23H2) keeps
+;;;     them directly under Instances
+;;; Only one of them is applied, depending on the OS build doing the install.
+;;;
+;;; NOTE (production): the altitude below is a placeholder inside the
+;;; FSFilter Encryption band. Microsoft assigns the first altitude of a
+;;; product on request (fsfcomm@microsoft.com) - replace it before shipping.
+;;;
+;;; Dev loop without this INF (see tools/dev-filter.ps1):
+;;;   install -> sc create DrvEncVault type= filesys binPath= <build>\DrvEncVault.sys
+;;;              + Instances\<name>\Altitude under the service key
+;;;   load    -> fltmc load DrvEncVault
+;;;   unload  -> fltmc unload DrvEncVault
+;;;   remove  -> sc delete DrvEncVault
+;;; Installing through this INF (Windows 10 1903 and later):
+;;;   pnputil /add-driver DrvEncVault.inf /install
+;;;   pnputil /delete-driver DrvEncVault.inf /uninstall
+;;;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = "Encryption"
+ClassGuid   = {a0a701c0-a511-42ff-aa6c-06dc0395576f}   ; FSFilter Encryption
+Provider    = %ManufacturerName%
+DriverVer   =
+; A catalog file name is required by the VS driver-package build (Inf2Cat runs
+; as part of the test-signing pipeline). The MS docs allow leaving this blank
+; for non-antivirus minifilters, but then the catalog step has to be turned
+; off in the project properties.
+CatalogFile = DrvEncVault.cat
+PnpLockdown = 1
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+DrvEncVault.sys = 1,,
+
+[DestinationDirs]
+EncVault.Modern.DriverFiles = 13   ; %13% = driver store
+EncVault.Legacy.DriverFiles = 12   ; %12% = %windir%\system32\drivers
+
+;;
+;; ---------------------------------------------------------------- modern --
+;; Windows 11 24H2 (build 25952) and later: instances live under
+;; <service>\Parameters\Instances.
+;;
+
+[DefaultInstall.NT$ARCH$.10.0...25952]
+OptionDesc = %ServiceDescription%
+CopyFiles  = EncVault.Modern.DriverFiles
+
+[DefaultInstall.NT$ARCH$.10.0...25952.Services]
+AddService = %ServiceName%,,EncVault.Modern.Service
+
+[EncVault.Modern.Service]
+DisplayName    = %ServiceDescription%
+Description    = %ServiceDescription%
+ServiceBinary  = %13%\%DriverFileName%.sys
+ServiceType    = 2                 ; SERVICE_FILE_SYSTEM_DRIVER
+StartType      = 3                 ; SERVICE_DEMAND_START
+ErrorControl   = 1                 ; SERVICE_ERROR_NORMAL
+LoadOrderGroup = "FSFilter Encryption"
+Dependencies   = FltMgr            ; mandatory for every minifilter
+AddReg         = EncVault.Modern.AddRegistry
+
+[EncVault.Modern.AddRegistry]
+HKR,"Parameters","SupportedFeatures",0x00010001,0x3
+HKR,"Parameters\Instances","DefaultInstance",0x00000000,%DefaultInstance%
+HKR,"Parameters\Instances\"%Instance1.Name%,"Altitude",0x00000000,%Instance1.Altitude%
+HKR,"Parameters\Instances\"%Instance1.Name%,"Flags",0x00010001,%Instance1.Flags%
+
+[EncVault.Modern.DriverFiles]
+%DriverFileName%.sys
+
+;;
+;; ------------------------------------------------------------- downlevel --
+;; Windows 10 1903 up to Windows 11 23H2: instances live directly under
+;; <service>\Instances.
+;;
+
+[DefaultInstall.NT$ARCH$]
+OptionDesc = %ServiceDescription%
+CopyFiles  = EncVault.Legacy.DriverFiles
+
+[DefaultInstall.NT$ARCH$.Services]
+AddService = %ServiceName%,,EncVault.Legacy.Service
+
+[EncVault.Legacy.Service]
+DisplayName    = %ServiceDescription%
+Description    = %ServiceDescription%
+ServiceBinary  = %12%\%DriverFileName%.sys
+ServiceType    = 2                 ; SERVICE_FILE_SYSTEM_DRIVER
+StartType      = 3                 ; SERVICE_DEMAND_START
+ErrorControl   = 1                 ; SERVICE_ERROR_NORMAL
+LoadOrderGroup = "FSFilter Encryption"
+Dependencies   = FltMgr            ; mandatory for every minifilter
+AddReg         = EncVault.Legacy.AddRegistry
+
+[EncVault.Legacy.AddRegistry]
+HKR,,"SupportedFeatures",0x00010001,0x3
+HKR,"Instances","DefaultInstance",0x00000000,%DefaultInstance%
+HKR,"Instances\"%Instance1.Name%,"Altitude",0x00000000,%Instance1.Altitude%
+HKR,"Instances\"%Instance1.Name%,"Flags",0x00010001,%Instance1.Flags%
+
+[EncVault.Legacy.DriverFiles]
+%DriverFileName%.sys
+
+;;
+;; ---------------------------------------------------------------- strings --
+;;
+
+[Strings]
+ManufacturerName    = "EncVault"
+DiskName            = "DrvEncVault Installation Disk"
+ServiceName         = "DrvEncVault"
+DriverFileName      = "DrvEncVault"
+ServiceDescription  = "DrvEncVault transparent file encryption minifilter"
+
+; Instance definitions. Flags 0x0 = the instance may be attached automatically.
+DefaultInstance     = "DrvEncVault Instance"
+Instance1.Name      = "DrvEncVault Instance"
+Instance1.Altitude  = "145000"     ; TODO: replace with an MS-assigned altitude
+Instance1.Flags     = 0x0

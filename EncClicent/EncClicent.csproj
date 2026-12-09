@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    EncClicent - EncVault 客户端 UI（Doc 12.3：托盘/应用准入/审批/脱密/审计；
+    不提权、不直接控制驱动，一切经 Agent 的命名管道）。
+
+    仍按用户创建的 WPF 项目名 EncClicent（目录/命名空间不动）：
+    先保证能跑起来，之后若要统一改名是纯机械替换。
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EncClicent</RootNamespace>
+    <AssemblyName>EncClicent</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <Version>0.1.0</Version>
+    <AssemblyTitle>EncVault 客户端</AssemblyTitle>
+    <Product>EncVault</Product>
+    <Company>EncVault</Company>
+    <Description>EncVault 文件透明加密客户端控制台</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EncClicent.Contracts\EncClicent.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
